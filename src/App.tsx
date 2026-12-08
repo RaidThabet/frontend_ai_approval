@@ -3,9 +3,10 @@ import { logout, probeRole, refreshCsrf } from './api/auth';
 import type { Role } from './types';
 import { Login } from './pages/Login';
 import { Agents } from './pages/Agents';
+import { Approvals } from './pages/Approvals';
 import { TokenPlayground } from './pages/TokenPlayground';
 
-type Tab = 'agents' | 'token';
+type Tab = 'agents' | 'approvals' | 'token';
 
 export default function App() {
   const [role, setRole] = useState<Role | null>(null);
@@ -23,7 +24,7 @@ export default function App() {
       }
     }
     setRole(next);
-    setTab(next === 'admin' ? 'agents' : 'token');
+    setTab(next === 'admin' ? 'agents' : 'approvals');
   }, []);
 
   useEffect(() => {
@@ -69,6 +70,12 @@ export default function App() {
             </button>
           )}
           <button
+            className={tab === 'approvals' ? 'active' : ''}
+            onClick={() => setTab('approvals')}
+          >
+            Approvals
+          </button>
+          <button
             className={tab === 'token' ? 'active' : ''}
             onClick={() => setTab('token')}
           >
@@ -82,13 +89,8 @@ export default function App() {
       </header>
 
       <main>
-        {role === 'approver' && (
-          <p className="banner">
-            Approvals dashboard is coming in phase 2. For now, use the token playground to
-            inspect the OAuth flow.
-          </p>
-        )}
         {tab === 'agents' && role === 'admin' && <Agents />}
+        {tab === 'approvals' && <Approvals role={role} />}
         {tab === 'token' && <TokenPlayground />}
       </main>
     </div>

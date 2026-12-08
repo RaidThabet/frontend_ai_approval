@@ -1,6 +1,12 @@
 import type { AgentView } from '../types';
 
-export function AgentTable({ agents }: { agents: AgentView[] }) {
+interface Props {
+  agents: AgentView[];
+  onRevoke?: (id: string) => void;
+  revokingId?: string | null;
+}
+
+export function AgentTable({ agents, onRevoke, revokingId }: Props) {
   if (agents.length === 0) {
     return <p className="muted">No agents registered yet. Register one below to get started.</p>;
   }
@@ -13,7 +19,8 @@ export function AgentTable({ agents }: { agents: AgentView[] }) {
             <th>Name</th>
             <th>Client ID</th>
             <th>Scopes</th>
-            <th>Agent ID</th>
+            <th>Status</th>
+            {onRevoke && <th />}
           </tr>
         </thead>
         <tbody>
@@ -38,8 +45,25 @@ export function AgentTable({ agents }: { agents: AgentView[] }) {
                 </div>
               </td>
               <td>
-                <code className="small">{agent.id}</code>
+                {agent.revoked ? (
+                  <span className="badge badge-revoked">Revoked</span>
+                ) : (
+                  <span className="badge badge-active">Active</span>
+                )}
               </td>
+              {onRevoke && (
+                <td className="cell-action">
+                  {!agent.revoked && (
+                    <button
+                      className="danger"
+                      onClick={() => onRevoke(agent.id)}
+                      disabled={revokingId === agent.id}
+                    >
+                      {revokingId === agent.id ? 'Revoking…' : 'Revoke'}
+                    </button>
+                  )}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

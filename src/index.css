@@ -449,3 +449,122 @@ tbody tr:last-child td {
 .error-card h3 {
   color: var(--danger);
 }
+
+/* ---------- status badges ---------- */
+.badge-active {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.badge-revoked {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.badge-pending {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.badge-approved {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.badge-rejected {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.ok {
+  color: var(--success);
+  font-size: 0.9rem;
+  margin: 0.25rem 0 0;
+}
+
+/* ---------- approvals ---------- */
+.filter-tabs {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.filter-tabs button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.filter-tabs button:hover {
+  color: var(--text);
+  border-color: #cbd5e1;
+}
+
+.filter-tabs button.active {
+  background: #eef2ff;
+  border-color: #c7d2fe;
+  color: var(--accent);
+}
+
+.approval-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.approval-card {
+  gap: 0.55rem;
+}
+
+.approval-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.approval-meta {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.approval-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.cell-action {
+  white-space: nowrap;
+  width: 1%;
+}
+
+/* ---------- buttons ---------- */
+button.danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: #fecaca;
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+}
+
+button.approve {
+  background: var(--success);
+  border-color: var(--success);
+  color: #fff;
+}
+
+button.approve:hover:not(:disabled) {
+  background: #166534;
+  border-color: #166534;
+}

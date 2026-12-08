@@ -36,3 +36,18 @@ export async function registerAgent(
   }
   return res.json();
 }
+
+export async function revokeAgent(id: string): Promise<void> {
+  const csrf = getCsrfToken();
+  if (!csrf) {
+    throw new Error('Missing CSRF token. Please sign in again.');
+  }
+  const res = await fetch(`/api/admin/agents/${id}/revoke`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'X-CSRF-TOKEN': csrf },
+  });
+  if (!res.ok) {
+    throw new Error(await readError(res));
+  }
+}

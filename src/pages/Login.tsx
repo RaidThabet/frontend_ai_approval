@@ -58,8 +58,8 @@ export function Login({ onSuccess }: { onSuccess: () => void }) {
         </button>
 
         <p className="muted small">
-          Demo accounts: <code>admin</code> / <code>changeme-admin</code> ·{' '}
-          <code>approver</code> / <code>changeme-approver</code>
+          Demo accounts: <code>admin</code> and <code>approver</code> (passwords are
+          configured on the server).
         </p>
       </form>
     </div>

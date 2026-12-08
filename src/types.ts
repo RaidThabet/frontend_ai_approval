@@ -6,6 +6,7 @@ export interface AgentView {
   name: string;
   description: string | null;
   scopes: string[];
+  revoked: boolean;
 }
 
 export interface AgentCreatedResponse {
@@ -35,4 +36,18 @@ export interface DemoCallResult {
   ok: boolean;
   data: DemoResult | null;
   error: string | null;
+}
+
+export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export interface ApprovalResponse {
+  id: string;
+  agentId: string;
+  action: string;
+  resourceId: string;
+  description: string | null;
+  status: ApprovalStatus;
+  createdAt: string;
+  decidedBy: string | null;
+  decidedAt: string | null;
 }

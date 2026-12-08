@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { listAgents, registerAgent } from '../api/agents';
+import { listAgents, registerAgent, revokeAgent } from '../api/agents';
 import type { AgentCreatedResponse, AgentView } from '../types';
 import { AgentTable } from '../components/AgentTable';
 import { RegisterAgentForm } from '../components/RegisterAgentForm';
@@ -9,7 +9,9 @@ export function Agents() {
   const [agents, setAgents] = useState<AgentView[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
   const [created, setCreated] = useState<AgentCreatedResponse | null>(null);
+  const [revokingId, setRevokingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -32,6 +34,25 @@ export function Agents() {
     void load();
   };
 
+  const handleRevoke = async (id: string) => {
+    const ok = window.confirm(
+      "Revoke this agent's credentials? It will no longer be able to request tokens.",
+    );
+    if (!ok) return;
+    setRevokingId(id);
+    setError(null);
+    setMessage(null);
+    try {
+      await revokeAgent(id);
+      await load();
+      setMessage('Agent credentials revoked.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Revocation failed.');
+    } finally {
+      setRevokingId(null);
+    }
+  };
+
   return (
     <section className="page">
       <header className="page-head">
@@ -47,12 +68,13 @@ export function Agents() {
       </header>
 
       {error && <p className="error">{error}</p>}
+      {message && <p className="ok">{message}</p>}
 
       <div className="card">
         {loading && agents.length === 0 ? (
           <p className="muted">Loading…</p>
         ) : (
-          <AgentTable agents={agents} />
+          <AgentTable agents={agents} onRevoke={handleRevoke} revokingId={revokingId} />
         )}
       </div>
 

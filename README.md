@@ -31,25 +31,59 @@ The dev proxy forwards `/login`, `/logout`, `/api`, `/oauth2`, and
 AGENTGATE_URL=http://127.0.0.1:9000 npm run dev
 ```
 
-Demo accounts: `admin` / `changeme-admin`, `approver` / `changeme-approver`.
-
-## Production (same-origin)
-
-Build and copy the static output into the auth server's resources, then rebuild
-its image so the dashboard is served from the same origin:
+To test from **another machine** on your network, bind to all interfaces:
 
 ```bash
-cd frontend
-npm ci
-npm run build
-
-rm -rf ../agentgate-auth-server/src/main/resources/static
-mkdir -p ../agentgate-auth-server/src/main/resources/static
-cp -r dist/* ../agentgate-auth-server/src/main/resources/static/
+npm run dev -- --host
+# open http://<your-lan-ip>:5173
 ```
 
-Spring Boot then serves `index.html` at `/`. Rebuild/push the auth-server image
-and restart the App Service per `DEPLOYMENT_RUNBOOK.md` sections 1.2–1.3.
+The auth server marks its session cookie `Secure`. Over plain HTTP on a
+non-localhost address browsers would drop it, losing the session and causing a
+CSRF 403. The dev proxy strips `Secure` for this reason — **dev only**;
+production is served over HTTPS by nginx and keeps the flag.
+
+Demo accounts: `admin` and `approver` (passwords are configured on the server).
+
+## Production (Azure, same-origin via nginx)
+
+The checked-in `Dockerfile` builds the SPA and serves it with nginx, which
+reverse-proxies `/login`, `/logout`, `/api`, `/oauth2` and `/.well-known` to the
+auth server (`AUTH_SERVER_URL`). The browser therefore sees a single origin, so
+session cookies and CSRF keep working.
+
+```bash
+cd deployment/terraform
+./scripts/build-frontend-image.sh   # az acr build -> agentgate-frontend:latest
+terraform apply -auto-approve       # creates agentgate-frontend-dev
+terraform output -raw frontend_url
+```
+
+The app reuses the auth server's App Service plan. After pushing UI changes:
+
+```bash
+./scripts/build-frontend-image.sh
+az webapp restart --name agentgate-frontend-dev --resource-group rg-agentgate-dev
+```
+
+Local container test:
+
+```bash
+docker build -t agentgate-frontend .
+docker run --rm -p 8080:80 \
+  -e AUTH_SERVER_URL=https://agentgate-auth-dev.azurewebsites.net \
+  agentgate-frontend
+# open http://localhost:8080
+```
+
+If you open that container from another machine over plain HTTP, add
+`-e COOKIE_SECURE_FLAG=nosecure` so the browser accepts the session cookie
+(otherwise you get a CSRF 403). Leave it at the default (`secure`) for the
+deployed HTTPS app.
+
+Alternative: `npm run build` and copy `dist/*` into
+`agentgate-auth-server/src/main/resources/static/` to serve from the auth server
+image directly.
 
 ## How auth works here
 
